@@ -1,0 +1,12 @@
+# Entorno y secretos
+.env
+
+# Datos descargados e informes generados en ejecución
+screener-europa/data/
+screener-europa/output/
+
+# Sistema y logs
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

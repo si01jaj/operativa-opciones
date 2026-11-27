@@ -1,0 +1,19 @@
+services:
+  opciones-screener:
+    build: .
+    container_name: opciones-screener
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3080:3080"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=3080
+      - CAPITAL=${CAPITAL:-45000}
+      - RISK_RATE=${RISK_RATE:-0.025}
+      - WITH_DAX=${WITH_DAX:-false}
+      - AUTO_REFRESH_HOUR_CET=${AUTO_REFRESH_HOUR_CET:-19}
+      - AUTH_USER=${AUTH_USER:-}
+      - AUTH_PASS=${AUTH_PASS:-}
+    volumes:
+      - ./screener-europa/data:/app/screener-europa/data
+      - ./screener-europa/output:/app/screener-europa/output

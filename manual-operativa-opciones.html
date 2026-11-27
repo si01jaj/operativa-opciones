@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Playbook y Workbench cuantitativo de operativa en opciones: ventaja estadística, gestión de cartera, 9 estrategias, calculadoras de EV y volatilidad forward, y checklist pre-trade.">
+<title>Playbook & Workbench de Operativa en Opciones</title>
+<style>
+  :root {
+    --bg: #0b1017;
+    --surface: #121923;
+    --surface-2: #182230;
+    --border: #263447;
+    --border-soft: #1e2a3a;
+    --text: #e6edf5;
+    --muted: #93a3b8;
+    --accent: #38bdf8;
+    --accent-ink: #06131f;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f3f6fa;
+    --surface: #ffffff;
+    --surface-2: #f8fafd;
+    --border: #d5dfec;
+    --border-soft: #e5ecf5;
+    --text: #111b29;
+    --muted: #526277;
+    --accent: #0369a1;
+    --accent-ink: #ffffff;
+    --ok: #15803d;
+    --warn: #b45309;
+    --err: #b91c1c;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14.5px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 20px 16px 48px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .subcard {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    padding: 12px 14px;
+  }
+  header.card {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  h1 { font-size: clamp(1.3rem, 2.6vw, 1.7rem); margin: 4px 0; line-height: 1.2; }
+  h2 { font-size: 1.08rem; margin: 0 0 8px; }
+  h3 { font-size: 0.94rem; margin: 0 0 6px; }
+  p { margin: 0 0 8px; }
+  p:last-child { margin-bottom: 0; }
+  .muted { color: var(--muted); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .pill {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select, input, textarea {
+    font: inherit;
+    color: var(--text);
+  }
+  .btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active, .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .banner {
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .banner strong { color: var(--text); }
+  nav[role="tablist"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .tab-btn[aria-selected="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .hidden { display: none !important; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; border-bottom-color: var(--border); }
+  .ok { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .err { color: var(--err); }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
+  label.field span { color: var(--muted); }
+  input[type="number"], input[type="text"], select, textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    width: 100%;
+  }
+  .kpi {
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 9px;
+    text-align: center;
+  }
+  .kpi .k-lbl { font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+  .kpi .k-val { font-size: 0.98rem; font-weight: 700; }
+  .chk-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 11px 12px;
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    background: var(--surface-2);
+    cursor: pointer;
+    font-size: 0.84rem;
+  }
+  .chk-item input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+  .progress { height: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
+  .progress > div { height: 100%; background: var(--ok); width: 0%; transition: width .2s; }
+  ul.clean { margin: 0; padding-left: 18px; }
+  ul.clean li { margin-bottom: 5px; }
+  footer { font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 14px; margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  @media print {
+    body { background: #fff; color: #111; font-size: 10.5pt; }
+    nav, .toolbar, #mkt-banner, .no-print { display: none !important; }
+    .hidden { display: none !important; }
+    #tab-checklist { display: block !important; }
+    .card, .subcard, .chk-item { background: #fff; border-color: #bbb; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="card">
+    <div>
+      <span class="pill">PLAYBOOK CUANTITATIVO · OPERATIVA EN OPCIONES</span>
+      <h1>Manual y Workbench de Operativa Razonable</h1>
+      <p class="muted" style="max-width:72ch;font-size:0.86rem">
+        Diseñado para el mundo real: distingue probabilidad de acierto (POP) de esperanza matemática (EV), prioriza el riesgo agregado de cartera y adapta la mecánica entre mercados americanos y europeos.
+      </p>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="mkt-us" class="btn active">EE. UU. (Americana / Física)</button>
+      <button type="button" id="mkt-eu" class="btn">Índices / Europa (Europea / Cash)</button>
+      <button type="button" id="theme-btn" class="btn" title="Cambiar tema claro/oscuro">☀/☾ Tema</button>
+    </div>
+  </header>
+
+  <div id="mkt-banner" class="card banner"></div>
+
+  <nav role="tablist" aria-label="Secciones del Playbook">
+    <button type="button" role="tab" aria-selected="true" aria-controls="tab-cartera" data-tab="cartera" class="tab-btn">1. Ventaja y Cartera</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="tab-regimen" data-tab="regimen" class="tab-btn">2. Matriz de Régimen</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="tab-estrategias" data-tab="estrategias" class="tab-btn">3. Fichas de Estrategias (9)</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="tab-calculadoras" data-tab="calculadoras" class="tab-btn">4. Calculadoras EV &amp; Vol Forward</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="tab-checklist" data-tab="checklist" class="tab-btn">5. Checklist &amp; Ticket Pre-Trade</button>
+  </nav>
+
+  <!-- TAB 1 -->
+  <section id="tab-cartera" role="tabpanel" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>De dónde sale (y de dónde NO sale) la ventaja</h2>
+        <ul class="clean" style="font-size:0.85rem">
+          <li><strong>POP alto ≠ Esperanza Matemática (EV &gt; 0):</strong> Vender una put delta 0,10 gana ~90 % de las veces, pero sin sobreprecio implícito, el 10 % perdedor destruye lo acumulado más comisiones.</li>
+          <li><strong>Prima de Riesgo de Volatilidad (VRP):</strong> Hay ventaja vendedora cuando <code class="mono">IV implícita &gt; Volatilidad Realizada futura</code> porque los institucionales sobrepagan cobertura de cola. Cobrar esa prima exige sobrevivir a los clusters de volatilidad.</li>
+          <li><strong>Varianza Forward y Skew:</strong> Mirar solo IV Rank de 30 días engaña. Antes de eventos o en spreads entre fechas debes calcular la <strong>volatilidad forward</strong> limpia del tramo intermedio.</li>
+          <li><strong>Microestructura y fricción:</strong> En estructuras de 4 patas (Iron Condor, Butterfly), ceder 2–3 ticks al abrir y cerrar devora un 15–25 % de la expectativa. Menos patas en subyacentes ultra-líquidos baten a estructuras rebuscadas.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Reglas de Cartera (Donde se decide la supervivencia)</h2>
+        <div class="subcard" style="margin-bottom:8px;font-size:0.83rem">
+          <strong>1. Techo de Buying Power (Garantías / Net Liq) según VIX / VSTOXX:</strong>
+          <p class="muted" style="margin-top:3px">Entrar al máximo de garantías con IV baja es mortal: un susto expande pérdidas y requisitos de margen a la vez.</p>
+          <div class="grid-3 mono" style="margin-top:6px">
+            <div class="kpi"><div class="k-lbl">VIX &lt; 15</div><div class="k-val">Máx 20–25%</div></div>
+            <div class="kpi"><div class="k-lbl">VIX 15–24</div><div class="k-val">Máx 30–35%</div></div>
+            <div class="kpi"><div class="k-lbl">VIX &gt; 25 (estable)</div><div class="k-val">Máx 40–45%</div></div>
+          </div>
+        </div>
+        <div class="subcard" style="margin-bottom:8px;font-size:0.83rem">
+          <strong>2. Termómetro Theta / Net Liq diario: 0,10 % a 0,25 % orientativo</strong>
+          <p class="muted">Si tu cartera promete &gt; 0,40 % de Theta diario sobre tu liquidez neta, casi con certeza acumulas Gamma corta explosiva o riesgo de cola oculto.</p>
+        </div>
+        <div class="subcard" style="font-size:0.83rem">
+          <strong>3. Correlación = 1 en caídas (β-Delta y Vega Neta)</strong>
+          <p class="muted">Seis Bull Puts en acciones distintas caen juntos en una liquidación macro. Simula siempre un escenario conjunto de <strong>−8 % en índice + subida de +10 pts de IV</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Seis Errores Habituales en Manuales de Opciones (Corregidos)</h2>
+      <div class="grid-3" style="font-size:0.83rem;margin-top:10px">
+        <div class="subcard">
+          <h3 class="err">1. "Crédito/Ancho ≈ Delta corto"</h3>
+          <p class="muted">Solo es cierto en spreads infinitesimales sin skew. En verticales reales, <code class="mono">Crédito/Ancho</code> cae entre el delta corto y el delta largo. Pedir 33 % de crédito con delta 0,16 es incoherente.</p>
+        </div>
+        <div class="subcard">
+          <h3 class="err">2. "Acierto necesario = 1 − Crédito/Ancho"</h3>
+          <p class="muted">Fórmula válida solo a vencimiento binario. Si tomas beneficios al 50 % y cortas pérdidas a 1,5× el crédito, necesitas acertar el <strong>75 %</strong> de las operaciones para empatar.</p>
+        </div>
+        <div class="subcard">
+          <h3 class="err">3. "Stop-loss automático sobre el mark en verticales"</h3>
+          <p class="muted">En spreads de riesgo definido, abrir stops automáticos a 1–1,5× hace que el ruido del bid/ask o un pico intradía de vega te saque en el peor tick aunque el strike jamás sea tocado.</p>
+        </div>
+        <div class="subcard">
+          <h3 class="err">4. "Short Strangle = riesgo abierto al alza"</h3>
+          <p class="muted">En la práctica bursátil, la inmensa mayoría de quiebras con strangles suceden <strong>a la baja</strong>: gap bajista + empinamiento violento del put skew + recorte inmediato de margen.</p>
+        </div>
+        <div class="subcard">
+          <h3 class="err">5. "Pin Risk ignorado el viernes"</h3>
+          <p class="muted">En opciones físicas (SPY, acciones), si expira tu pata larga protectora OTM y una noticia a las 16:30 ET mete ITM tu pata corta por centavos, amaneces el lunes apalancado en 100 acciones sin cobertura.</p>
+        </div>
+        <div class="subcard">
+          <h3 class="err">6. "El crush del front garantiza ganar en un Calendar"</h3>
+          <p class="muted">Como <code class="mono">Vega ∝ √T</code>, la pata lejana pierde muchos más dólares por cada punto de IV que cae que los que gana la corta. Hay que medir siempre la caída ponderada por vega.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="tab-regimen" role="tabpanel" class="tab-panel hidden">
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between;margin-bottom:12px">
+        <div>
+          <h2>Matriz Operativa por Dirección y Entorno de Volatilidad</h2>
+          <p class="muted" style="font-size:0.83rem">Combina tu tesis direccional con el precio relativo de la volatilidad y la pendiente de la curva.</p>
+        </div>
+        <div class="toolbar">
+          <select id="filter-dir" aria-label="Dirección" style="width:auto">
+            <option value="all">Todas las direcciones</option>
+            <option value="alcista">Alcista</option>
+            <option value="neutral">Lateral / Rango</option>
+            <option value="bajista">Bajista</option>
+            <option value="bimodal">Catalizador / Bimodal</option>
+          </select>
+          <select id="filter-vol" aria-label="Volatilidad" style="width:auto">
+            <option value="all">Todo entorno de IV</option>
+            <option value="baja">IV Baja / Complacencia</option>
+            <option value="media">IV Moderada / Normal</option>
+            <option value="alta">IV Alta estabilizándose</option>
+            <option value="panico">Pánico / Backwardation</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Escenario</th>
+              <th>IV / Estructura Temporal</th>
+              <th>Estructuras Candidatas</th>
+              <th>Evitar (Trampa típica)</th>
+              <th>Clave en Mesa</th>
+            </tr>
+          </thead>
+          <tbody id="regime-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="tab-estrategias" role="tabpanel" class="tab-panel hidden">
+    <div id="strat-pills" class="toolbar" style="margin-bottom:12px"></div>
+    <div id="strat-detail" class="card"></div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="tab-calculadoras" role="tabpanel" class="tab-panel hidden">
+    <div class="grid-2">
+      <div class="card">
+        <h2>1. Evaluador de Credit Spread / Iron Condor</h2>
+        <p class="muted" style="font-size:0.82rem;margin-bottom:12px">Calcula el acierto real exigido por salidas anticipadas (ej. 50 % TP) frente al vencimiento y el peaje de fricción.</p>
+        <div class="grid-3" style="margin-bottom:12px">
+          <label class="field"><span>Estructura</span>
+            <select id="c1-type"><option value="vertical">Vertical (2 patas)</option><option value="condor">Iron Condor (4 patas)</option></select>
+          </label>
+          <label class="field"><span>Ancho ala (pts/$)</span><input id="c1-width" type="number" step="0.5" min="0.5" value="5" class="mono"></label>
+          <label class="field"><span>Crédito neto (pts/$)</span><input id="c1-credit" type="number" step="0.05" min="0.05" value="1.55" class="mono"></label>
+          <label class="field"><span>Multiplicador</span><input id="c1-mult" type="number" step="1" min="1" value="100" class="mono"></label>
+          <label class="field"><span>Contratos</span><input id="c1-qty" type="number" step="1" min="1" value="2" class="mono"></label>
+          <label class="field"><span>Capital Cartera ($)</span><input id="c1-cap" type="number" step="500" min="1000" value="35000" class="mono"></label>
+          <label class="field"><span>|Δ| suma lados cortos</span><input id="c1-delta" type="number" step="0.01" min="0.05" max="0.90" value="0.28" class="mono"></label>
+          <label class="field"><span>Take Profit (% créd.)</span><input id="c1-tp" type="number" step="5" min="10" max="100" value="50" class="mono"></label>
+          <label class="field"><span>Pérdida media (× créd.)</span><input id="c1-sl" type="number" step="0.1" min="0.5" max="5" value="1.5" class="mono"></label>
+        </div>
+        <label class="field" style="margin-bottom:12px"><span>Coste ida+vuelta estimado (comisiones + slippage por spread en $)</span><input id="c1-cost" type="number" step="0.5" min="0" value="6" class="mono"></label>
+        <div id="c1-out" class="subcard" style="font-size:0.83rem"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Volatilidad Forward (σ<sub>fwd</sub>) e Implied Move</h2>
+        <p class="muted" style="font-size:0.82rem;margin-bottom:12px">Extrae la volatilidad implícita limpia entre dos fechas mediante aditividad de varianza (<code class="mono">T₂σ₂² − T₁σ₁²</code>).</p>
+        <div class="grid-3" style="margin-bottom:12px">
+          <label class="field"><span>Precio Subyacente</span><input id="c2-spot" type="number" step="1" min="1" value="5200" class="mono"></label>
+          <label class="field"><span>DTE Corto (T₁)</span><input id="c2-t1" type="number" step="1" min="1" value="14" class="mono"></label>
+          <label class="field"><span>IV Corta σ₁ (%)</span><input id="c2-iv1" type="number" step="0.5" min="1" value="22.5" class="mono"></label>
+          <label class="field"><span>DTE Largo (T₂)</span><input id="c2-t2" type="number" step="1" min="2" value="45" class="mono"></label>
+          <label class="field"><span>IV Larga σ₂ (%)</span><input id="c2-iv2" type="number" step="0.5" min="1" value="19.0" class="mono"></label>
+          <label class="field"><span>HV20 Realizada (%)</span><input id="c2-hv" type="number" step="0.5" min="1" value="15.5" class="mono"></label>
+        </div>
+        <div id="c2-out" class="subcard" style="font-size:0.83rem"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5 -->
+  <section id="tab-checklist" role="tabpanel" class="tab-panel hidden">
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between">
+        <div>
+          <h2>Checklist Pre-Trade con Bloqueo de Banderas Rojas</h2>
+          <p class="muted" style="font-size:0.82rem">Cualquier criterio <span class="err"><strong>[BLOQUEANTE]</strong></span> sin marcar mantiene el semáforo en NO OPERAR. Guardado automático local.</p>
+        </div>
+        <div class="toolbar">
+          <span id="chk-status-pill" class="pill"></span>
+          <button type="button" id="btn-reset-chk" class="btn no-print">Reiniciar todo</button>
+        </div>
+      </div>
+      <div class="progress no-print"><div id="chk-bar"></div></div>
+      <p id="chk-counter" class="muted mono" style="font-size:0.78rem;margin-bottom:12px"></p>
+      <div id="chk-container" class="grid-2"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between;margin-bottom:12px">
+        <h2>Ticket Escrito de Operación</h2>
+        <button type="button" onclick="window.print()" class="btn btn-primary no-print">Imprimir / Guardar PDF</button>
+      </div>
+      <div class="grid-4" style="margin-bottom:12px">
+        <label class="field"><span>Subyacente &amp; Precio</span><input id="tk-sym" type="text" class="tk-in" placeholder="Ej. SPY @ 585 / SX5E @ 5120"></label>
+        <label class="field"><span>Estructura &amp; Strikes</span><input id="tk-str" type="text" class="tk-in" placeholder="Ej. Put BWB 575/565/550"></label>
+        <label class="field"><span>DTE &amp; Eventos</span><input id="tk-dte" type="text" class="tk-in" placeholder="Ej. 42 DTE · IPC día 12"></label>
+        <label class="field"><span>Riesgo Máx / Estrés ($)</span><input id="tk-risk" type="text" class="tk-in" placeholder="Ej. $680 (1,4% cartera)"></label>
+      </div>
+      <div class="grid-3">
+        <label class="field"><span>Fuente concreta de ventaja (¿por qué existe edge?)</span><textarea id="tk-edge" rows="3" class="tk-in" placeholder="Ej. VRP amplia post-corrección (IV30 21% vs HV20 13%), cobro 31% del ancho..."></textarea></label>
+        <label class="field"><span>Regla objetiva de toma de beneficios / DTE</span><textarea id="tk-tp" rows="3" class="tk-in" placeholder="Ej. Orden GTC al 50% del crédito o salida a 21 DTE para evitar gamma."></textarea></label>
+        <label class="field"><span>Invalidación de tesis / Acción en shock</span><textarea id="tk-sl" rows="3" class="tk-in" placeholder="Ej. Riesgo definido asumible; cierro si rompe soporte semanal sin rolar a débito."></textarea></label>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Playbook educativo y de control cuantitativo de riesgos. No constituye asesoramiento financiero ni recomendación de inversión.</span>
+    <span>Comprueba siempre especificaciones del contrato, garantías de cámara/bróker y calendario de dividendos antes de operar.</span>
+  </footer>
+</div>
+
+<script>
+const MKT_INFO = {
+  us: "<strong>Modo EE. UU. (SPY, QQQ, IWM, Acciones OCC):</strong> Ejercicio <strong>americano</strong> y entrega física (100 acciones). Vigila <strong>asignación temprana</strong> en calls cortas ITM antes del ex-dividendo (si dividendo &gt; extrínseco de la put del mismo strike) y <strong>Pin Risk</strong> el viernes a las 16:00 ET: cierra siempre patas cortas cercanas al dinero antes de la campana aunque valgan $0,03.",
+  eu: "<strong>Modo Índices / Europa (SPX, XSP, SX5E, DAX, Mini-IBEX):</strong> Ejercicio <strong>europeo</strong> y liquidación en efectivo (<em>cash-settled</em>). Sin asignación temprana ni Pin Risk post-cierre, pero atención: con tipos de interés positivos (<code class='mono'>r &gt; q</code>, ej. DAX Total Return), una call europea profunda ITM puede cotizar bajo intrínseco y volver negativa tu theta neta; además, pesos altos como ASML/SAP trasladan riesgo de resultados y dividendos de mayo al índice."
+};
+
+function setMkt(m) {
+  document.getElementById("mkt-banner").innerHTML = MKT_INFO[m];
+  document.getElementById("mkt-us").classList.toggle("active", m === "us");
+  document.getElementById("mkt-eu").classList.toggle("active", m === "eu");
+}
+document.getElementById("mkt-us").onclick = () => setMkt("us");
+document.getElementById("mkt-eu").onclick = () => setMkt("eu");
+setMkt("us");
+
+document.getElementById("theme-btn").onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+};
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", "false"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+    btn.setAttribute("aria-selected", "true");
+    document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+  });
+});
+
+const REGIMES = [
+  { dir:"alcista", vol:"baja", s:"Alcista con IV barata", iv:"IVP < 30 · IV ≈ HV20", ok:"Call Debit Spread (45–60 DTE) · Diagonal Call / PMCC", no:"Bull Put estrecho cobrando migajas · Short Put apalancada", k:"Con IV baja compra delta mediante verticales a débito (~40–50% del ancho) donde la call vendida financia el theta." },
+  { dir:"alcista", vol:"media", s:"Alcista moderado (Normal)", iv:"IVP 30–60 · Contango sano", ok:"Bull Put Spread · Put Broken-Wing Butterfly (BWB) a crédito · Diagonal", no:"Calls muy OTM sin catalizador", k:"El Put BWB elimina riesgo alcista entrando a crédito y aprovecha el skew de puts." },
+  { dir:"alcista", vol:"alta", s:"Estabilización alcista tras caída", iv:"IVP > 65 · IV > HV girando a la baja", ok:"Bull Put Spread (35–50 DTE) · Cash-Secured Put", no:"Calls compradas simples (pierden vega cuando el rebote desinfla la IV)", k:"Al rebotar la bolsa cae la IV: el Bull Put suma delta+ y vega− simultáneamente." },
+  { dir:"neutral", vol:"baja", s:"Rango lateral en complacencia", iv:"IVP < 25 · Rango comprimido", ok:"Calendar Spread ATM clásico · Mantener liquidez remunerada", no:"Iron Condor o Short Strangle a tamaño completo", k:"Vender cóndores en suelo de IV ofrece mala asimetría: cobras poco y sufres doble impacto al romper el rango." },
+  { dir:"neutral", vol:"media", s:"Lateral con VRP positiva", iv:"IVP 40–65 · IV > HV20", ok:"Iron Condor · Butterfly / BWB sobre nivel de equilibrio (30–45 DTE)", no:"Long Straddle mantenido sin evento", k:"Cierra al 50% del crédito y sal antes de 21 DTE para esquivar la gamma." },
+  { dir:"neutral", vol:"alta", s:"Rango amplio post-evento/shock", iv:"IVP > 70 · Saliendo de backwardation", ok:"Iron Condor ancho · Short Strangle (estrés ≤ 1,5% cartera)", no:"Calendars largos a vega alta si toda la superficie va a colapsar", k:"Espera a que la curva deje de profundizar backwardation antes de vender ambos lados." },
+  { dir:"bajista", vol:"baja", s:"Giro bajista desde complacencia", iv:"IVP < 30 · Skew moderado", ok:"Put Debit Spread · Put Backspread 1×2 (si esperas ruptura fuerte)", no:"Ratio frontal 1×2 corto de puts sin ala protectora", k:"Si aciertas la caída desde IV baja ganas por delta y por expansión de vega." },
+  { dir:"bajista", vol:"alta", s:"Tendencia bajista establecida", iv:"IVP 50–80 · Put skew caro", ok:"Bear Call Spread · Put BWB · Put Debit Spread", no:"Vender puts solo 'porque la IV es alta' en caída libre", k:"Cuidado con los rebotes violentos (bear market rallies) en Bear Calls: no ajustes ampliando tamaño." },
+  { dir:"bimodal", vol:"baja", s:"Pre-evento infravalorado", iv:"Implied Move < Histórico comparable", ok:"Long Straddle / Strangle 21–45 DTE", no:"Strangles de 90 DTE muy OTM (baja gamma, mucha vega al crush)", k:"Decide antes de abrir si sales ANTES del anuncio o si mantienes durante el salto." },
+  { dir:"bimodal", vol:"panico", s:"Crash / Pánico agudo", iv:"IVP > 85 · Backwardation (Front > Back)", ok:"Paciencia / Liquidez · Put Backspread · Bull Put pequeño tras suelo", no:"Short Strangle desnudo · Ratio 1×2 corto de puts", k:"Backwardation indica demanda institucional urgente de cobertura, no dinero gratis." }
+];
+
+function renderRegimes() {
+  const fd = document.getElementById("filter-dir").value;
+  const fv = document.getElementById("filter-vol").value;
+  const rows = REGIMES.filter(r => (fd === "all" || r.dir === fd) && (fv === "all" || r.vol === fv));
+  document.getElementById("regime-tbody").innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.s}</strong></td>
+      <td class="mono muted">${r.iv}</td>
+      <td class="ok"><strong>${r.ok}</strong></td>
+      <td class="err">${r.no}</td>
+      <td class="muted">${r.k}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="5" class="muted">Sin coincidencias para este filtro combinado; prueba con 'Todo entorno de IV'.</td></tr>`;
+}
+document.getElementById("filter-dir").onchange = renderRegimes;
+document.getElementById("filter-vol").onchange = renderRegimes;
+renderRegimes();
+
+const STRATS = [
+  {
+    id: "vcs", name: "1. Credit Spread", badge: "Crédito · Riesgo Definido · θ+ ν−",
+    edge: "Capturar VRP (IV > HV esperada) con sesgo direccional o no-ruptura (Bull Put o Bear Call), acotando el riesgo de cola con una opción comprada.",
+    params: [
+      ["DTE orientativo", "30–50 DTE", "Curva óptima de decaimiento antes de la aceleración de gamma bajo 21 DTE."],
+      ["Strikes", "Corto |Δ| 0,20–0,30 · Ancho $5–$10 SPY / 50–100 pts SX5E", "Alas de $1 disparan el peso de comisiones y el Pin Risk."],
+      ["Crédito / Ancho", "25 % – 35 % orientativo para |Δ| ~0,25–0,30", "Equivale aprox. a la probabilidad neutral media entre AMBOS strikes, no al delta corto aislado."],
+      ["Salida", "TP al 50 % del crédito o salida temporal a ~21 DTE", "Evita stops automáticos sobre el mark; dimensiona en entrada para tolerar el riesgo definido."]
+    ],
+    do: ["IV > HV20 con horquilla bid/ask ≤ 5% del crédito.", "Sin eventos binarios en ventana.", "Comparar siempre frente al Debit Spread si la IV es baja."],
+    traps: ["Dejar abierta el viernes una pata corta que vale $0,02 y sufrir asignación post-mercado.", "Olvidar ex-dividendo en Bear Calls ITM sobre acciones americanas."]
+  },
+  {
+    id: "vds", name: "2. Debit Spread", badge: "Débito · Riesgo Definido · Direccional",
+    edge: "Expresar convicción direccional en IV baja/moderada reduciendo coste de theta y exposición a vega gracias a la opción OTM vendida.",
+    params: [
+      ["DTE orientativo", "30–60 DTE", "Margen temporal suficiente sin desangrarse por theta si consolida unos días."],
+      ["Strikes", "Compra ATM/ITM (|Δ| 0,55–0,65) · Vende OTM en objetivo (|Δ| 0,25–0,35)", "Sitúa el strike corto en tu zona técnica de toma de beneficios."],
+      ["Coste objetivo", "Débito ≤ 40 % – 50 % del ancho", "Relación beneficio/riesgo ≥ 1:1 con buena sensibilidad delta desde el inicio."],
+      ["Salida", "Cerrar al 50 % – 75 % del beneficio máximo", "Esperar el 100 % exige llegar al último minuto asumiendo riesgo de vuelta."]
+    ],
+    do: ["Entornos con IV Rank < 30 donde vender crédito paga demasiado poco.", "Rupturas limpias con riesgo monetario estrictamente fijado."],
+    traps: ["Comprar ambos strikes muy OTM ('billete de lotería' con theta negativa).", "No cerrar antes del viernes si queda parcialmente entre strikes en opciones físicas."]
+  },
+  {
+    id: "ic", name: "3. Iron Condor", badge: "Crédito · Neutral · 4 Patas · θ+ γ− ν−",
+    edge: "Cobrar VRP en rango lateral sobre índices/ETFs líquidos sin riesgo idiosincrático, acotando ambas colas.",
+    params: [
+      ["DTE orientativo", "35–55 DTE", "Evita vencimientos semanales salvo gestión intradía profesional."],
+      ["Strikes cortos", "|Δ| 0,15–0,20 por lado", "Al vencimiento no puedes perder en ambos lados a la vez: P(ambos OTM) ≈ 1 − (|Δp| + |Δc|)."],
+      ["Crédito total", "25 % – 35 % del ancho de un ala", "Envía orden combo limitada cerca del mid; vigila que el coste de 4 patas no supere el 8% del crédito."],
+      ["Salida", "TP al 50 % del crédito; salida o revisión a ~21 DTE", "Puedes acercar el ala no probada para recoger crédito adicional sin aumentar contratos."]
+    ],
+    do: ["IV > HV20 tras estabilización de mercado.", "Índices o ETFs amplios sin resultados corporativos individuales."],
+    traps: ["Usar 1 − Crédito/Ancho como win rate necesario cuando cierras al 50%.", "Vender cóndores apretados tras semanas de compresión con IV en mínimos."]
+  },
+  {
+    id: "bwb", name: "4. Broken-Wing Butterfly", badge: "Asimétrico · Crédito · θ+",
+    edge: "Supera al Butterfly simétrico y al Ratio desnudo: entra por crédito neto eliminando el riesgo en un lado y acotando la cola en el ala rota.",
+    params: [
+      ["Estructura (Put BWB)", "+1 Put arriba / −2 Puts centro / +1 Put más abajo (ala rota más ancha)", "Ej. +1 Put 500 / −2 Puts 490 / +1 Put 475."],
+      ["Entrada", "Crédito neto", "Cero riesgo si el mercado sube; riesgo máximo abajo = (Ala ancha − Ala estrecha − Crédito)."],
+      ["DTE", "28–45 DTE", "Aprovecha el put skew para financiar la estructura."],
+      ["Salida", "TP al 15 % – 30 % del riesgo máximo o si perfora el strike central", "No busques el pin exacto del día de expiración."]
+    ],
+    do: ["Índices con skew de puts marcado.", "Excelente sustituto cuando no quieres riesgo en el lado contrario."],
+    traps: ["Creer que 'entrar por crédito' implica ausencia de pérdida máxima en el ala rota.", "Activos ilíquidos donde ejecutar un 1-2-1 regala demasiado spread."]
+  },
+  {
+    id: "ss", name: "5. Short Strangle", badge: "Riesgo Indefinido · Margen Dinámico · θ+ ν−",
+    edge: "Captura limpia de VRP y flexibilidad de rolado sin el lastre de comprar alas caras; exige cuenta capitalizada y control de colas.",
+    params: [
+      ["IV y Régimen", "IVP > 60 e IV > HV20, sin backwardation creciente", "Más eficiente en theta/vega que el cóndor, pero expuesto a saltos y expansión de margen."],
+      ["Dimensionado", "35–45 DTE · Δ 0,12–0,16 · Estrés (−10% + pico IV) ≤ 1,5%–2% de cartera", "NUNCA dimensiones usando el margen inicial exigido hoy por el bróker."],
+      ["Defensa", "Rolar lado ganador o rolar en el tiempo SIEMPRE cobrando crédito neto", "Si rolar cuesta débito, cierra y asume la pérdida."],
+      ["Límite duro", "Salida disciplinada en ~1,5×–2× el crédito o invalidación", "En riesgo ilimitado el stop/corte de emergencia es innegociable."]
+    ],
+    do: ["Solo índices/ETFs muy líquidos.", "Mantener ≥ 50 % de la cartera en liquidez/letras para absorber subidas de garantías."],
+    traps: ["Subestimar el lado put: el 90% de los desastres vienen por desplome bajista + explosión de skew + subida de garantías simultánea."]
+  },
+  {
+    id: "ls", name: "6. Long Straddle / Strangle", badge: "Débito · Convexidad · γ+ ν+ θ−",
+    edge: "Comprar convexidad (gamma) o subida de IV pre-catalizador cuando el mercado subestima la magnitud del movimiento.",
+    params: [
+      ["Dos planes", "A) Salir ANTES del anuncio (subida de IV + gamma) · B) Mantener en el salto", "Decide cuál de los dos operas antes de abrir."],
+      ["DTE", "21–45 DTE", "A 90 DTE apenas tienes gamma y sufres mucho si cae toda la curva de IV."],
+      ["Valoración", "Straddle ATM del evento < movimiento histórico comparable", "El breakeven al vencimiento no aplica si cierras el día posterior al evento."],
+      ["Salida", "Inmediata tras el evento o corte temporal si no se mueve", "No conviertas una operación de evento fallida en una agonía de theta."]
+    ],
+    do: ["Volatilidad forward del evento barata respecto a su historial.", "Horquilla estrecha (≤ 3–5% del débito)."],
+    traps: ["Comprar strangles muy OTM antes de resultados que mueren por IV crush pese a moverse el activo un 4–5%."]
+  },
+  {
+    id: "cal", name: "7. Calendar Spread", badge: "Débito · 2 Fechas · Varianza Forward",
+    edge: "Capturar diferencial de theta cerca del strike o anomalías en la volatilidad forward entre dos vencimientos.",
+    params: [
+      ["Clásico", "−30 DTE / +60 DTE mismo strike sin eventos entre fechas", "Busca lateralidad hacia el strike con IV baja/moderada."],
+      ["De Evento", "Vende front inflado / Compra back posterior", "Pondera por Vega: la pata larga tiene √(T₂/T₁) veces más vega monetaria por punto de IV."],
+      ["Greeks", "Theta+ solo cerca del strike; pasa a Theta− si el precio se escapa", "Modela siempre qué ocurre si el subyacente se mueve ±1,5σ."],
+      ["Salida", "TP del 15 % – 30 % sobre el débito antes de la última semana", "Cierra siempre ambas patas conjuntamente."]
+    ],
+    do: ["Comprobar σ_fwd en la calculadora antes de entrar.", "Buena liquidez en ambos ciclos mensuales."],
+    traps: ["Asumir que ganarás seguro en un crash porque 'es vega positivo': la backwardation dispara la IV corta más que la larga y daña al calendar."]
+  },
+  {
+    id: "diag", name: "8. Diagonal / PMCC", badge: "Débito · Direccional · 2 Strikes y Fechas",
+    edge: "Sustituir posición larga direccional con menor capital (ITM lejana) reduciendo coste base con ventas OTM cercanas.",
+    params: [
+      ["Configuración", "Larga ITM (|Δ| 0,70–0,80) · Corta OTM (|Δ| 0,20–0,30)", "Regla clave: Débito total < Ancho entre strikes para no perder si sube de golpe."],
+      ["Volatilidad", "IV baja o moderada", "Tu vega neta la manda la pata larga: comprar con IV en máximos te expone a un crush severo."],
+      ["Theta neta", "Verificar signo real en el bróker", "En opciones europeas con tipos altos (r > q) una call corta muy ITM puede generar theta negativa."],
+      ["Gestión", "Rolar la corta al capturar 50–70% de su extrínseco", "No vendas calls bajo tu coste neto si el subyacente corrige con fuerza."]
+    ],
+    do: ["Tendencias suaves ordenadas.", "Verificar que el extrínseco pagado en la pata larga es mínimo."],
+    traps: ["Vender strikes demasiado cercanos que estrangulan el beneficio direccional desde el inicio."]
+  },
+  {
+    id: "back", name: "9. Backspread vs Ratio Frontal", badge: "Opuestos · ¡Máxima Atención!",
+    edge: "El Backspread (−1/+2) compra cola explosiva; el Ratio Frontal (+1/−2) deja una opción desnuda en la cola y es peligroso en pánico.",
+    params: [
+      ["Backspread (−1 más ATM / +2 más OTM)", "γ+, ν+ en rupturas grandes · Pérdida acotada entre strikes", "En Put Backspread el put skew alto encarece las 2 puts compradas."],
+      ["Valle de pérdida", "Máxima pérdida exactamente en el strike comprado al vencimiento", "Entrar cobrando un pequeño crédito NO elimina el valle de pérdida intermedio."],
+      ["Ratio Frontal (+1 / −2)", "Riesgo ilimitado o severo tras el strike corto", "Añade siempre 1 opción larga lejana barata para convertirlo en un BWB de riesgo definido."],
+      ["Salida Backspread", "Recoger beneficios en plena expansión de movimiento e IV", "Salir si el mercado se frena rumbo al strike comprado a < 21 DTE."]
+    ],
+    do: ["Backspread con IV baja/moderada y convicción de movimiento violento.", "Convertir Ratios Frontales en Broken-Wing Butterflies."],
+    traps: ["Invertir las patas por error y quedar corto neto de puts en medio de una capitulación."]
+  }
+];
+
+let activeStrat = "vcs";
+function renderStrats() {
+  const pills = document.getElementById("strat-pills");
+  pills.innerHTML = STRATS.map(s => `<button type="button" data-id="${s.id}" class="btn ${s.id === activeStrat ? 'active' : ''}">${s.name}</button>`).join("");
+  pills.querySelectorAll("button").forEach(b => { b.onclick = () => { activeStrat = b.dataset.id; renderStrats(); }; });
+  const st = STRATS.find(x => x.id === activeStrat);
+  document.getElementById("strat-detail").innerHTML = `
+    <div class="toolbar" style="justify-content:space-between;margin-bottom:8px">
+      <h2>${st.name}</h2>
+      <span class="pill mono">${st.badge}</span>
+    </div>
+    <p style="font-size:0.85rem;margin-bottom:12px"><strong>Tesis y ventaja:</strong> <span class="muted">${st.edge}</span></p>
+    <div class="table-wrap" style="margin-bottom:14px">
+      <table>
+        <thead><tr><th>Parámetro</th><th>Referencia Razonable</th><th>Por qué importa</th></tr></thead>
+        <tbody>${st.params.map(r => `<tr><td><strong>${r[0]}</strong></td><td class="mono">${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join("")}</tbody>
+      </table>
+    </div>
+    <div class="grid-2" style="font-size:0.84rem">
+      <div class="subcard"><h3 class="ok">✓ Condiciones de Calidad</h3><ul class="clean muted">${st.do.map(x => `<li>${x}</li>`).join("")}</ul></div>
+      <div class="subcard"><h3 class="err">⚠ Trampas Reales en Mesa</h3><ul class="clean muted">${st.traps.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    </div>
+  `;
+}
+renderStrats();
+
+function runCalc1() {
+  const type = document.getElementById("c1-type").value;
+  const width = Math.max(0.01, parseFloat(document.getElementById("c1-width").value) || 0);
+  const credit = Math.max(0.01, parseFloat(document.getElementById("c1-credit").value) || 0);
+  const mult = Math.max(1, parseFloat(document.getElementById("c1-mult").value) || 100);
+  const qty = Math.max(1, parseInt(document.getElementById("c1-qty").value) || 1);
+  const cap = Math.max(100, parseFloat(document.getElementById("c1-cap").value) || 10000);
+  const deltaSum = Math.min(0.99, Math.max(0.01, parseFloat(document.getElementById("c1-delta").value) || 0.25));
+  const tpPct = Math.min(100, Math.max(5, parseFloat(document.getElementById("c1-tp").value) || 50)) / 100;
+  const slMult = Math.max(0.2, parseFloat(document.getElementById("c1-sl").value) || 1.5);
+  const costPerSpread = Math.max(0, parseFloat(document.getElementById("c1-cost").value) || 0);
+
+  const out = document.getElementById("c1-out");
+  if (credit >= width) {
+    out.innerHTML = `<span class="err"><strong>Error:</strong> El crédito (${credit}) debe ser menor que el ancho del ala (${width}).</span>`;
+    return;
+  }
+
+  const ratioCW = (credit / width) * 100;
+  const maxLossTotal = ((width - credit) * mult + costPerSpread) * qty;
+  const riskPctCap = (maxLossTotal / cap) * 100;
+  const frictionDragPct = (costPerSpread / (credit * mult)) * 100;
+  const expBreakevenWin = ((width - credit) / width) * 100;
+  const avgWinNet = Math.max(0.01, (credit * tpPct * mult) - costPerSpread);
+  const rawEarlyLoss = (credit * slMult * mult) + costPerSpread;
+  const maxSingleLoss = ((width - credit) * mult) + costPerSpread;
+  const avgLossNet = Math.min(rawEarlyLoss, maxSingleLoss);
+  const earlyBreakevenWin = (avgLossNet / (avgWinNet + avgLossNet)) * 100;
+  const approxProbOTM = (1 - deltaSum) * 100;
+
+  const warnings = [];
+  if (rawEarlyLoss > maxSingleLoss) warnings.push(`Stop de ${slMult}× crédito ($${rawEarlyLoss.toFixed(0)}) excede la pérdida máxima del spread ($${maxSingleLoss.toFixed(0)}): inalcanzable salvo mala horquilla.`);
+  if (riskPctCap > 3) warnings.push(`Riesgo máximo del ${riskPctCap.toFixed(2)}% de la cartera: superior al rango prudente (1,5%–2,5%).`);
+  if (frictionDragPct > 8) warnings.push(`Fricción consume el ${frictionDragPct.toFixed(1)}% del crédito bruto (${type === 'condor' ? 'peaje alto de 4 patas' : 'considera mayor ancho y menos contratos'}).`);
+  if (ratioCW > deltaSum * 100 + 8) warnings.push(`Crédito/Ancho (${ratioCW.toFixed(1)}%) muy superior a |Δ| (${(deltaSum*100).toFixed(0)}%): revisa dividendos, evento o iliquidez.`);
+
+  out.innerHTML = `
+    <div class="grid-4 mono" style="margin-bottom:10px">
+      <div class="kpi"><div class="k-lbl">Crédito / Ancho</div><div class="k-val">${ratioCW.toFixed(1)}%</div></div>
+      <div class="kpi"><div class="k-lbl">Riesgo Máx Neto</div><div class="k-val ${riskPctCap > 3 ? 'err' : ''}">$${maxLossTotal.toFixed(0)} (${riskPctCap.toFixed(2)}%)</div></div>
+      <div class="kpi"><div class="k-lbl">WR exigido (TP ${Math.round(tpPct*100)}%)</div><div class="k-val warn">${earlyBreakevenWin.toFixed(1)}%</div></div>
+      <div class="kpi"><div class="k-lbl">Peaje Fricción</div><div class="k-val ${frictionDragPct > 8 ? 'err' : 'ok'}">${frictionDragPct.toFixed(1)}%</div></div>
+    </div>
+    <p class="muted">A vencimiento binario bastaría <strong>${expBreakevenWin.toFixed(1)}%</strong>, pero saliendo al ${Math.round(tpPct*100)}% (+$${avgWinNet.toFixed(0)}/spread) con pérdida media de −$${avgLossNet.toFixed(0)}/spread necesitas ganar el <strong>${earlyBreakevenWin.toFixed(1)}%</strong> de las veces (Prob. aprox. OTM por delta: ~${approxProbOTM.toFixed(0)}%).</p>
+    ${warnings.length ? `<div class="err" style="margin-top:8px">${warnings.map(w => `<div>⚠ ${w}</div>`).join("")}</div>` : `<div class="ok" style="margin-top:8px">✓ Parámetros coherentes en tamaño, fricción y relación crédito/ancho.</div>`}
+  `;
+}
+["c1-type","c1-width","c1-credit","c1-mult","c1-qty","c1-cap","c1-delta","c1-tp","c1-sl","c1-cost"].forEach(id => {
+  document.getElementById(id).addEventListener("input", runCalc1);
+});
+runCalc1();
+
+function runCalc2() {
+  const spot = Math.max(1, parseFloat(document.getElementById("c2-spot").value) || 100);
+  const t1 = Math.max(1, parseFloat(document.getElementById("c2-t1").value) || 14);
+  const iv1 = Math.max(0.5, parseFloat(document.getElementById("c2-iv1").value) || 20) / 100;
+  const t2 = Math.max(2, parseFloat(document.getElementById("c2-t2").value) || 45);
+  const iv2 = Math.max(0.5, parseFloat(document.getElementById("c2-iv2").value) || 20) / 100;
+  const hv = Math.max(0.5, parseFloat(document.getElementById("c2-hv").value) || 15) / 100;
+
+  const out = document.getElementById("c2-out");
+  if (t2 <= t1) {
+    out.innerHTML = `<span class="err"><strong>Error:</strong> T₂ (${t2}) debe ser mayor que T₁ (${t1}).</span>`;
+    return;
+  }
+
+  const var1 = (t1 / 365) * (iv1 * iv1);
+  const var2 = (t2 / 365) * (iv2 * iv2);
+  const diffVar = var2 - var1;
+  const move1 = spot * iv1 * Math.sqrt(t1 / 365);
+  const move1Pct = (move1 / spot) * 100;
+  const vrp1 = (iv1 - hv) * 100;
+  const vegaRatio = Math.sqrt(t2 / t1);
+
+  if (diffVar <= 0) {
+    out.innerHTML = `<div class="err"><strong>¡Alerta de Varianza Total Invertida (T₂·σ₂² ≤ T₁·σ₁²)!</strong> La varianza concentrada en ${t1}d supera la de ${t2}d (evento binario extremo o horquilla distorsionada).</div>`;
+    return;
+  }
+
+  const fwdVol = Math.sqrt(diffVar / ((t2 - t1) / 365)) * 100;
+  const slope = (iv2 - iv1) * 100;
+  const termState = slope >= 0.3 ? "Contango normal (σ₂ > σ₁)" : (slope <= -0.5 ? "Backwardation / Evento en Front" : "Curva plana");
+
+  out.innerHTML = `
+    <div class="grid-4 mono" style="margin-bottom:10px">
+      <div class="kpi"><div class="k-lbl">Vol Forward (${t1}→${t2}d)</div><div class="k-val" style="color:var(--accent)">${fwdVol.toFixed(2)}%</div></div>
+      <div class="kpi"><div class="k-lbl">Implied Move ±1σ (${t1}d)</div><div class="k-val">±${move1.toFixed(1)} (${move1Pct.toFixed(2)}%)</div></div>
+      <div class="kpi"><div class="k-lbl">VRP Front (IV₁−HV20)</div><div class="k-val ${vrp1 >= 2 ? 'ok' : 'warn'}">${vrp1 >= 0 ? '+' : ''}${vrp1.toFixed(1)} pts</div></div>
+      <div class="kpi"><div class="k-lbl">Ratio Vega (Back/Front)</div><div class="k-val">${vegaRatio.toFixed(2)}×</div></div>
+    </div>
+    <p class="muted"><strong>${termState}:</strong> el tramo limpio entre el día ${t1} y el día ${t2} cotiza a una volatilidad forward del <strong>${fwdVol.toFixed(2)}%</strong>.</p>
+    <p class="muted"><strong>Calendars:</strong> la pata larga (${t2}d) tiene ~<strong>${vegaRatio.toFixed(2)}× más Vega monetaria</strong> ATM que la corta (${t1}d). Necesitas que la IV corta caiga más de ${vegaRatio.toFixed(2)} pts por cada 1 pt que caiga la larga para ganar por vega.</p>
+  `;
+}
+["c2-spot","c2-t1","c2-iv1","c2-t2","c2-iv2","c2-hv"].forEach(id => {
+  document.getElementById(id).addEventListener("input", runCalc2);
+});
+runCalc2();
+
+const CHECKS = [
+  { id:"k1", blk:true,  cat:"Tesis y Ventaja", txt:"Explico mi fuente real de ventaja (VRP, skew, vol forward o catalizador mal valorado), no solo 'tiene 80% de probabilidad'." },
+  { id:"k2", blk:true,  cat:"Eventos y Dividendos", txt:"He revisado resultados, Fed/BCE, IPC/empleo y fecha EX-DIVIDENDO hasta el cierre previsto de todas las patas." },
+  { id:"k3", blk:false, cat:"Volatilidad", txt:"He comparado la IV del vencimiento elegido frente a HV20 y revisado la estructura temporal." },
+  { id:"k4", blk:false, cat:"Greeks Netos", txt:"Conozco Delta, Gamma, Theta y Vega netos de toda la estructura y su comportamiento antes de vencimiento." },
+  { id:"k5", blk:true,  cat:"Tamaño y Correlación", txt:"La pérdida máxima (o estrés de −10% + pico de IV en riesgo abierto) cabe en mi límite (≤ 1,5%–2,5%) sumando posiciones correlacionadas." },
+  { id:"k6", blk:true,  cat:"Buying Power", txt:"El uso total de garantías de mi cuenta respeta el techo de mi régimen actual de VIX/VSTOXX (manteniendo ≥ 50% libre)." },
+  { id:"k7", blk:false, cat:"Ejecución y Fricción", txt:"Comisiones y bid/ask consumen ≤ 8% del crédito/débito objetivo; usaré orden limitada combo cerca del mid." },
+  { id:"k8", blk:false, cat:"Contrato y Pin Risk", txt:"He verificado multiplicador, ejercicio (americano vs europeo), liquidación y cierre previo al viernes si hay riesgo de Pin." },
+  { id:"k9", blk:true,  cat:"Plan de Salida Escrito", txt:"Tengo fijados objetivo de beneficio/DTE (ej. 50% o 21 DTE) y punto de invalidación antes de transmitir la orden." },
+  { id:"k10",blk:false, cat:"Disciplina", txt:"No opero para recuperar pérdidas recientes ni aumento contratos para compensar primas bajas." }
+];
+
+const STORAGE_KEY = "opciones_workbench_standalone_v1";
+let state = { checks: {}, ticket: {} };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  if (saved && typeof saved === "object") state = { checks: saved.checks || {}, ticket: saved.ticket || {} };
+} catch (_e) {}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_e) {}
+}
+
+function renderChecks() {
+  const container = document.getElementById("chk-container");
+  container.innerHTML = CHECKS.map(c => {
+    const checked = !!state.checks[c.id];
+    return `
+      <label class="chk-item">
+        <input type="checkbox" data-cid="${c.id}" ${checked ? 'checked' : ''}>
+        <div>
+          <div>${c.blk ? '<strong class="err">[BLOQUEANTE]</strong> ' : ''}<strong>${c.cat}</strong></div>
+          <div class="muted">${c.txt}</div>
+        </div>
+      </label>
+    `;
+  }).join("");
+  container.querySelectorAll("input[type=checkbox]").forEach(inp => {
+    inp.onchange = () => { state.checks[inp.dataset.cid] = inp.checked; saveState(); updateCheckSummary(); };
+  });
+  updateCheckSummary();
+}
+
+function updateCheckSummary() {
+  const total = CHECKS.length;
+  const done = CHECKS.filter(c => state.checks[c.id]).length;
+  const blkMissing = CHECKS.filter(c => c.blk && !state.checks[c.id]).length;
+  document.getElementById("chk-bar").style.width = ((done / total) * 100) + "%";
+  document.getElementById("chk-counter").textContent = `${done} de ${total} comprobaciones marcadas · Bloqueantes pendientes: ${blkMissing}`;
+  const pill = document.getElementById("chk-status-pill");
+  if (blkMissing > 0) {
+    pill.textContent = `⛔ NO OPERAR (${blkMissing} bloqueantes)`;
+    pill.style.color = "var(--err)";
+  } else if (done < total) {
+    pill.textContent = "⚠ PRECAUCIÓN (Faltan secundarios)";
+    pill.style.color = "var(--warn)";
+  } else {
+    pill.textContent = "✅ LUZ VERDE (10/10)";
+    pill.style.color = "var(--ok)";
+  }
+}
+
+document.querySelectorAll(".tk-in").forEach(el => {
+  if (state.ticket[el.id]) el.value = state.ticket[el.id];
+  el.addEventListener("input", () => { state.ticket[el.id] = el.value; saveState(); });
+});
+
+document.getElementById("btn-reset-chk").onclick = () => {
+  state = { checks: {}, ticket: {} };
+  document.querySelectorAll(".tk-in").forEach(el => { el.value = ""; });
+  saveState();
+  renderChecks();
+};
+
+renderChecks();
+</script>
+</body>
+</html>

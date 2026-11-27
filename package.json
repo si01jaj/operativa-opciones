@@ -1,0 +1,16 @@
+{
+  "name": "operativa-opciones-europa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Screener cuantitativo EOD de Euro Stoxx 50 (OESX) y DAX (ODAX) + Playbook y Calculadoras de Opciones.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "screener": "node screener-europa/screener.mjs",
+    "screener:offline": "node screener-europa/screener.mjs --offline",
+    "screener:dax": "node screener-europa/screener.mjs --with-dax"
+  }
+}
